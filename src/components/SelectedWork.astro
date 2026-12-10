@@ -13,7 +13,7 @@ const groups = [
     description: 'Designed and built from the ground up.',
     project: 'GrooveNest', image: 'images/projects/groovenest.webp',
     alt: 'GrooveNest Shopify storefront preview',
-    role: 'Design / Shopify / Liquid',
+    role: '3D Product Design / Shopify / Marketing',
     detail: 'Full visual design and Shopify development with custom Liquid.',
     href: independentHref,
   },
@@ -23,7 +23,7 @@ const groups = [
     project: 'University Athletics', image: 'images/projects/athletics.webp',
     alt: 'University athletics website development preview',
     role: 'Front-end development / Summit Athletics',
-    detail: 'Websites developed at Summit Athletics from supplied Figma designs.',
+    detail: 'Websites I helped develop at Summit Athletics from supplied XD mockups.',
     href: clientHref,
   },
 ];
@@ -32,8 +32,8 @@ const groups = [
 <section class="selected-work" id="work" aria-labelledby="work-title">
   <div class="container-fluid px-3 px-md-4 px-xl-5">
     <header class="work-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
-      <h2 id="work-title" class="mb-0">Selected work<span aria-hidden="true">.</span></h2>
-      <p class="work-heading__note mb-0">Independent ideas.<br />Collaborative execution.</p>
+      <h2 id="work-title" class="mb-0 text-dark">Selected work<span aria-hidden="true">.</span></h2>
+      <p class="work-heading__note mb-0 text-dark">Independent ideas.<br />Collaborative execution.</p>
     </header>
 
     <div class="row gx-3 gx-xl-4 gy-5">
@@ -44,7 +44,7 @@ const groups = [
             <div class="work-category d-flex align-items-center gap-3 gap-xl-4">
               <span class="work-category__number" aria-hidden="true">{group.number}</span>
               <div>
-                <h3 class="work-category__title" id={`work-${group.number}`}>{group.title}</h3>
+                <h3 class="work-category__title text-dark" id={`work-${group.number}`}>{group.title}</h3>
                 <p class="work-category__description mb-0">{group.description}</p>
               </div>
             </div>
