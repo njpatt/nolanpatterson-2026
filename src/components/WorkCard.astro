@@ -34,12 +34,12 @@ const {
 
 <dialog class="project-dialog" aria-label={title}>
   <form method="dialog">
+    <span class="app-card__eyebrow">{kind}</span>
     <button class="close-project" aria-label="Close project" autofocus>×</button>
   </form>
-  <div class="project-layout">
+  <div class="project-layout" role="region" aria-label="Project details" tabindex="0">
     <img class="project-cover" src={image} alt={title} loading="lazy" />
-    <div class="project-copy" tabindex="0">
-      <span class="app-card__eyebrow text-dark">{kind}</span>
+    <div class="project-copy">
       <h3>{title}</h3>
       <p class="my-4">{desc}</p>
       {details.length > 0 && (
@@ -66,7 +66,6 @@ const {
     dialog.previousElementSibling?.addEventListener("click", () => {
       dialog.showModal();
       dialog.querySelector(".project-layout")?.scrollTo(0, 0);
-      dialog.querySelector(".project-copy")?.scrollTo(0, 0);
     });
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
@@ -76,6 +75,9 @@ const {
 
 <style>
   .project-dialog {
+    --foreground: var(--dark, #292c2a);
+    --muted: var(--foreground);
+    --bs-heading-color: var(--foreground);
     width: 94vw;
     height: 92vh;
     height: 92dvh;
@@ -86,8 +88,44 @@ const {
     border: 0;
     border-radius: 1.5rem;
     background: #f4f2ed;
-    color: var(--dark);
+    color: var(--foreground);
     overflow: hidden;
+  }
+
+  .project-dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 1rem 0.5rem clamp(1rem, 3vw, 3rem);
+    border-bottom: 1px solid #1112;
+  }
+
+  form .app-card__eyebrow {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .project-dialog .chip {
+    font-size: 0.875rem;
+    background: #e8e5de;
+    border-color: #292c2a40;
+  }
+
+  .project-dialog :global(:focus-visible) {
+    outline: 3px solid #005a87;
+    outline-offset: 2px;
+  }
+
+  .project-dialog .project-layout:focus-visible {
+    outline-offset: -4px;
   }
 
   .project-dialog::backdrop {
@@ -96,16 +134,13 @@ const {
   }
 
   .close-project {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 1;
+    flex-shrink: 0;
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 50%;
     border: 0;
     background: #fff;
-    color: #111;
+    color: inherit;
     font-size: 2rem;
     line-height: 1;
     box-shadow: 0 2px 12px #0002;
@@ -113,24 +148,26 @@ const {
 
   .project-layout {
     height: 100%;
-    display: grid;
-    grid-template-columns: 54% minmax(0, 1fr);
-    grid-template-rows: 100%;
+    display: flex;
+    overflow: auto;
+    overscroll-behavior: contain;
+    align-items: start;
   }
 
   .project-cover {
-    width: 100%;
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: 54%;
     height: 100%;
     object-fit: cover;
   }
 
   .project-copy {
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: max(5rem, 8vh) clamp(1.5rem, 4vw, 6rem) 3rem;
+    min-width: 0;
+    padding: clamp(1.5rem, 4vw, 5rem);
     overflow-wrap: anywhere;
     line-height: 1.65;
-    outline-offset: -4px;
   }
 
   h3 {
@@ -159,20 +196,19 @@ const {
     height: auto;
   }
 
-  @media (max-width: 850px) {
+  @media (max-width: 53.125rem) {
     .project-layout {
       display: block;
-      overflow: auto;
-      overscroll-behavior: contain;
     }
 
     .project-cover {
-      height: 34%;
+      position: static;
+      width: 100%;
+      height: min(32dvh, 22rem);
     }
 
     .project-copy {
       padding: 2rem 1.25rem;
-      overflow: visible;
     }
   }
 </style>
