@@ -5,6 +5,8 @@ interface Props {
   desc: string;
   image: string;
   tags: string[];
+  details?: { label: string; value: string }[];
+  projectUrl?: string;
   ariaLabel?: string;
 }
 
@@ -14,27 +16,163 @@ const {
   desc,
   image,
   tags,
+  details = [],
+  projectUrl,
   ariaLabel = `Open project details for ${title}`,
 } = Astro.props as Props;
 ---
 
-<article
-  class="app-card"
-  data-card
-  data-title={title}
-  data-kind={kind}
-  data-desc={desc}
-  data-image={image}
-  data-tags={tags.join(",")}
-  tabindex="0"
-  role="button"
-  aria-label={ariaLabel}
->
-  <div class="app-card__media">
-    <img src={image} alt={title} loading="lazy" />
-    <div class="app-card__overlay">
+<button type="button" class="app-card w-100 p-0 text-start" aria-haspopup="dialog" aria-label={ariaLabel}>
+  <span class="app-card__media w-100">
+    <img src={image} alt="" loading="lazy" />
+    <span class="app-card__overlay">
       <span class="app-card__eyebrow">{kind}</span>
+      <span class="app-card__title d-block">{title}</span>
+    </span>
+  </span>
+</button>
+
+<dialog class="project-dialog" aria-label={title}>
+  <form method="dialog">
+    <button class="close-project" aria-label="Close project" autofocus>×</button>
+  </form>
+  <div class="project-layout">
+    <img class="project-cover" src={image} alt={title} loading="lazy" />
+    <div class="project-copy" tabindex="0">
+      <span class="app-card__eyebrow text-dark">{kind}</span>
       <h3>{title}</h3>
+      <p class="my-4">{desc}</p>
+      {details.length > 0 && (
+        <dl>
+          {details.map(({ label, value }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div class="mb-4">
+        {tags.map((tag) => <span class="chip">{tag}</span>)}
+      </div>
+      <slot />
+      {projectUrl && <a class="btn btn-primary mt-3" href={projectUrl}>Visit website ↗</a>}
     </div>
   </div>
-</article>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLDialogElement>(".project-dialog").forEach((dialog) => {
+    dialog.previousElementSibling?.addEventListener("click", () => {
+      dialog.showModal();
+      dialog.querySelector(".project-layout")?.scrollTo(0, 0);
+      dialog.querySelector(".project-copy")?.scrollTo(0, 0);
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>
+
+<style>
+  .project-dialog {
+    width: 94vw;
+    height: 92vh;
+    height: 92dvh;
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 1.5rem;
+    background: #f4f2ed;
+    color: var(--dark);
+    overflow: hidden;
+  }
+
+  .project-dialog::backdrop {
+    background: rgb(16 18 19 / 72%);
+    backdrop-filter: blur(10px);
+  }
+
+  .close-project {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    color: #111;
+    font-size: 2rem;
+    line-height: 1;
+    box-shadow: 0 2px 12px #0002;
+  }
+
+  .project-layout {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 54% minmax(0, 1fr);
+    grid-template-rows: 100%;
+  }
+
+  .project-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .project-copy {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: max(5rem, 8vh) clamp(1.5rem, 4vw, 6rem) 3rem;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+    outline-offset: -4px;
+  }
+
+  h3 {
+    font-size: clamp(2rem, 3.4vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: 1rem;
+    border-top: 1px solid #1112;
+    padding-top: 1.25rem;
+  }
+
+  dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .project-copy :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 850px) {
+    .project-layout {
+      display: block;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .project-cover {
+      height: 34%;
+    }
+
+    .project-copy {
+      padding: 2rem 1.25rem;
+      overflow: visible;
+    }
+  }
+</style>
